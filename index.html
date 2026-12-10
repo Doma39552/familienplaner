@@ -486,7 +486,8 @@ function vBuild(type,c,ctx){
   const l0=vN(c);let i=-1,m;const rg=/\b(?:auf|zum|nach)\b/g;while((m=rg.exec(l0)))i=m.index;
   const src=i>0?c.slice(0,i):c,dst=i>0?c.slice(i):'';
   const ts=vText(src),td=vText(dst),hint=vHint(td.l);
-  const from=vDate(ts,ctx.today)||'',A=vTimeA(td,hint)||vTimeB(td,hint),to=vDate(td,ctx.today)||'';
+  let from=vDate(ts,ctx.today)||'';if(from===addD(ctx.today,7)&&new RegExp('\\b(?:'+Object.keys(V_WDN).join('|')+')\\b').test(vN(src)))from=ctx.today;
+  const A=vTimeA(td,hint)||vTimeB(td,hint),to=vDate(td,ctx.today)||'';
   ts.drop(R_MOVV);ts.drop(/\b(?:bitte|mal|den|die|das|dem|der|termin|termine|von|vom|am|im|ich|will|mochte|wir|soll|sollen|kannst|du|meinen|meine|unseren|unsere)\b/);
   return{from,to,text:vClean(ts.o),s:A?A.s:''}}
  if(type==='del'){
@@ -495,7 +496,8 @@ function vBuild(type,c,ctx){
   t.drop(R_DELV);
   t.drop(R_MEALS);t.drop(/\b\w*(?:liste|zettel)\b/);
   t.drop(/\b(?:alle|alles|samtliche|bitte|mal|den|die|das|dem|der|am|im|in|aus|vom|von|kalender|meine|unsere|unseren|termine?n?|eintrage|eintrag|aufgaben?|essen|ich|will|mochte|wir|soll|sollen|kannst|du|auf|fur|dass|zum|zur|beim)\b/);
-  return{what,date:dt||ctx.today,slot:sl,text:vClean(t.o)}}
+  const dd=dt&&dt===addD(ctx.today,7)&&new RegExp('\\b(?:'+Object.keys(V_WDN).join('|')+')\\b').test(L)?ctx.today:dt;
+  return{what,date:dd||ctx.today,slot:sl,text:vClean(t.o)}}
  if(type==='ev'){
   const ids=vKids(t,ctx),who=vWho(ids,t),allday=!!t.take(/\bganztagig\b|\bden\s+ganzen\s+tag\b/);
   t.drop(/\bin\s+der\s+fruh\b|\bmehrere\s+termine\b|\b(?:ich\s+bin|bin\s+ich|ich\s+habe|habe\s+ich|wir\s+sind|sind\s+wir|ich\s+gehe|gehe\s+ich|ich\s+muss|muss\s+ich)\b|\b(?:den|einen|ein|der|das)\s+termin\b/);
