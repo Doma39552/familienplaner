@@ -360,12 +360,13 @@ function vText(s){
   take(re){const m=re.exec(l);if(!m||!m[0])return null;cut(m.index,m.index+m[0].length);return m},
   drop(re){for(let n=0;n<30&&this.take(re);n++);}}}
 /* Uhrzeit */
-const vHint=l=>/\bnachts?\b/.test(l)?'nt':/\b(?:nachmittags?|abends?)\b/.test(l)?'pm':/\b(?:vormittags?|morgens|fruhmorgens|fruh)\b/.test(l)?'am':null;
+const vHint=l=>/\bnachts?\b/.test(l)?'nt':/\b(?:nachmittags?|abends?|abendessen|abendbrot)\b/.test(l)?'pm':/\b(?:vormittags?|morgens|fruhmorgens|fruh)\b/.test(l)?'am':null;
 const vFix=(h,hint,exact)=>{if(exact||h>12||h===0)return h%24;if(h===12)return 12;if(hint==='pm')return h+12;if(hint==='am')return h;if(hint==='nt')return h<=5?h:h+12;return h<=6?h+12:h};
 const R_TP='(?:(?:so\\s+)?(?:um|ab|gegen|ca|circa)\\s+|von\\s+)?';
 const R_TR=vR(/\b(?:von\s+)?(\d{1,2}|NW)(?::(\d{2}))?\s*(?:uhr\s*)?bis\s+(?:um\s+)?(\d{1,2}|NW)(?::(\d{2}))?\s*uhr\b/);
 const R_T1=new RegExp('\\b'+R_TP+'(\\d{1,2}):(\\d{2})\\b(?:\\s*uhr\\b)?');
 const R_T2=new RegExp('\\b'+R_TP+'(\\d{1,2})\\.(\\d{2})\\s*uhr\\b');
+const R_T4=vR(new RegExp('\\b'+R_TP+'(\\d{1,2}|NW)\\s*uhr\\s+(\\d{1,2})\\b(?!\\s*(?:stuck|stk|liter|kilo|kg|gramm|packung|flasche|x\\b|mal\\b|punkt))'));
 const R_T3=vR(new RegExp('\\b'+R_TP+'(\\d{1,2}|NW)\\s*uhr\\b'));
 const R_TE=vR(/\bbis\s+(?:um\s+)?(?:(\d{1,2}):(\d{2})|(\d{1,2}|NW)\s*uhr\b)/);
 function vTimeA(t,hint){
@@ -374,6 +375,7 @@ function vTimeA(t,hint){
  if((m=t.take(R_TR))){s=mk(m[1],+(m[2]||0));e=mk(m[3],+(m[4]||0));if(s!=null&&e!=null&&e<=s&&e<720)e+=720;if(s==null||e==null||e<=s)e=null}
  else if((m=t.take(R_T1)))s=mk(m[1],+m[2]);
  else if((m=t.take(R_T2)))s=mk(m[1],+m[2]);
+ else if((m=t.take(R_T4))&&+m[2]<60)s=mk(m[1],+m[2]);
  else if((m=t.take(R_T3)))s=mk(m[1],0);
  else return null;
  if(s==null)return null;
@@ -470,7 +472,7 @@ function vInfo(c,ctx,prev){
  const kidM=ctx.kids.some(k=>new RegExp('\\b'+vN(k.name).trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'s?\\b').test(L))||/\b(?:beide|beiden|alle\s+kinder)\b/.test(L);
  let type='unk';
  if(R_MOVV.test(L)&&!R_SHOPL.test(L))type='mov';
- else if(R_DELV.test(L)&&(R_EVT.test(L)||R_MEALS.test(L)||R_SHOPL.test(L)||/\b(?:termine?|kalender|alle|alles|aufgaben?|liste|zettel|essen)\b/.test(L)))type='del';
+ else if(R_DELV.test(L)&&(R_EVT.test(L)||R_MEALS.test(L)||R_SHOPL.test(L)||/^(?:bitte\s+)?(?:loschen|losch|losche|entfernen|entferne|streichen|streich|streiche|storniere|stornieren)\b/.test(L)||/\b(?:termine?|kalender|alle|alles|aufgaben?|liste|zettel|essen)\b/.test(L)))type='del';
  else if(R_TASKW.test(L))type='task';
  else if(R_SHOPL.test(L))type='item';
  else if(R_MEALS.test(L)&&!hasT)type='meal';
@@ -504,13 +506,23 @@ function vBuild(type,c,ctx){
   t.drop(R_MEALS);t.drop(/\b\w*(?:liste|zettel)\b/);
   t.drop(/\b(?:alle|alles|samtliche|bitte|mal|den|die|das|dem|der|am|im|in|aus|vom|von|kalender|meine|unsere|unseren|termine?n?|eintrage|eintrag|aufgaben?|essen|ich|will|mochte|wir|soll|sollen|kannst|du|auf|fur|dass|zum|zur|beim)\b/);
   const dd=dt&&dt===addD(ctx.today,7)&&new RegExp('\\b(?:'+Object.keys(V_WDN).join('|')+')\\b').test(L)?ctx.today:dt;
-  return{what,date:dd||ctx.today,slot:sl,text:vClean(t.o)}}
+  return{what,date:dd||(what==='ev'&&vClean(t.o)?'':ctx.today),slot:sl,text:vClean(t.o)}}
  if(type==='ev'){
   const ids=vKids(t,ctx),who=vWho(ids,t),allday=!!t.take(/\bganztagig\b|\bden\s+ganzen\s+tag\b/);
-  t.drop(/\bin\s+der\s+fruh\b|\bmehrere\s+termine\b|\b(?:ich\s+bin|bin\s+ich|ich\s+habe|habe\s+ich|wir\s+sind|sind\s+wir|ich\s+gehe|gehe\s+ich|ich\s+muss|muss\s+ich)\b|\b(?:den|einen|ein|der|das)\s+termin\b/);
+  t.drop(/\b(?:kannst|konntest|konntest|willst)\s+du(?:\s+(?:mal|bitte|noch|vielleicht))*\b|\bund\s+zwar\b|\bin\s+der\s+fruh\b|\bmehrere\s+termine\b|\b(?:ich\s+bin|bin\s+ich|ich\s+habe|habe\s+ich|wir\s+sind|sind\s+wir|ich\s+gehe|gehe\s+ich|ich\s+muss|muss\s+ich)\b|\b(?:den|einen|ein|der|das)\s+termin\b/);
   t.drop(/\b(?:in|im|ins)\s+(?:den\s+|das\s+)?kalender\b|\b(?:trag|trage|eintragen|schreib|schreibe)\b|\bbitte\b|\b(?:wir|ich)\s+(?:haben|habe)\b|\b(?:muss|mussen|musst|soll|sollen|sollte)\b/);
+  let rp='';const WDA=Object.keys(V_WDN).join('|');
+  if(/\b(?:jeden\s+tag|taglich)\b/.test(L))rp='d';
+  else if(/\b(?:werktags|an\s+werktagen|jeden\s+werktag)\b/.test(L))rp='wd';
+  else if(/\b(?:alle\s+(?:zwei|2)\s+wochen|jede\s+zweite\s+woche|zweiwochentlich|vierzehntagig)\b/.test(L))rp='2w';
+  else if(/\b(?:jeden\s+monat|monatlich)\b/.test(L))rp='m';
+  else if(new RegExp('\\b(?:jeden|jede|jedes)\\s+(?:'+WDA+')\\b|\\b(?:'+WDA+')s\\b|\\b(?:jede\\s+woche|wochentlich)\\b').test(L))rp='w';
+  t.drop(/\b(?:jeden|jede|jedes)\s+(?:tag|werktag|monat|woche)\b|\b(?:jeden|jede|jedes)\b|\b(?:taglich|werktags|an\s+werktagen|monatlich|wochentlich|alle\s+(?:zwei|2)\s+wochen|jede\s+zweite\s+woche)\b/);
+  t.drop(/\berinnere?\s+(?:mich|uns)(?:\s+(?:daran|an|dass|zu|bitte))*\b|\bnicht\s+vergessen\b|\bvergiss\b/);
+  let dt2=dt;if(rp==='d'||rp==='wd'){if(!dt2||/\b(?:jeden\s+tag|taglich|werktags|an\s+werktagen|jeden\s+werktag)\b/.test(L))dt2=dt||ctx.today}
+  else if(rp==='w'&&dt2===addD(ctx.today,7)&&new RegExp('\\b(?:jeden|jede|jedes)\\s+(?:'+WDA+')\\b|\\b(?:'+WDA+')s\\b').test(L)&&!R_WK.test(L))dt2=ctx.today;
   const s=tm?tm.s:'08:00';
-  return{title:vClean(t.o).replace(/^(?:(?:beim|bei|im|in|zum|zur|am|um|mit|den|der|das|ein|einen)\s+)+(?=\S)/i,'').replace(/(?:\s+(?:beim|bei|im|in|um|und|den|der))+$/i,'').trim()||'Termin',date:dt||ctx.today,s,e:tm&&tm.e?tm.e:vPlus1(s),all:allday||!tm,who}}
+  return{rep:rp,title:vClean(t.o).replace(/^(?:(?:beim|bei|im|in|zum|zur|am|um|mit|den|der|das|ein|einen)\s+)+(?=\S)/i,'').replace(/(?:\s+(?:beim|bei|im|in|um|und|den|der))+$/i,'').trim()||'Termin',date:(rp?dt2:dt)||ctx.today,s,e:tm&&tm.e?tm.e:vPlus1(s),all:allday||!tm,who}}
  if(type==='meal'){
   const slot=R_MFB.test(L)?'b':R_MFM.test(L)?'m':R_MFA.test(L)?'a':hint==='pm'?'a':hint==='am'?'b':'a';
   t.drop(/\b(?:zum|zur|als|fur|beim|am|im|auf|zu)\s+(?:fruhstuck|fruehstueck|mittagessen|abendessen|zmorge|zmittag|znacht|nachtessen|abendbrot|mittag|abend|essen)\b/);
@@ -522,6 +534,8 @@ function vBuild(type,c,ctx){
   const pm=t.take(R_PTS);if(pm){const n=vNum(pm[1]);if(n)pts=[1,2,3,5,10].reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a)}
   t.drop(/\bpunkte?n?\b/);
   const slot=/\b(?:morgens|fruh|vormittags)\b/.test(L)?'frueh':/\b(?:mittags|nachmittags)\b/.test(L)?'mittag':/\b(?:abends|nachts)\b/.test(L)?'abend':(ctx.slot||'frueh');
+  t.drop(/\bund\s+zwar\b|\b(?:kannst|konntest|willst)\s+du(?:\s+(?:mal|bitte|noch|vielleicht))*\b/);
+  t.drop(/\b(?:und\s+)?(?:bekommt|bekommst|kriegt|kriegst|erhalt|erhaltst)\b|\berinnere?\s+(?:mich|uns)(?:\s+(?:daran|an|dass|zu|bitte))*\b/);
   t.drop(/\b(?:neue|neuer|neuen)\s+aufgabe\b|\baufgaben?\b|\b(?:soll|sollen|sollte|sollst|muss|mussen|musst)\b|\bbitte\b|\b(?:jeden|jede|jedes)\s+tag\b|\btaglich\b|\bab\s+jetzt\b|\bzusatzlich\b|\bextra\b/);
   const kid=ids.length?(ids.length>1||ids[0]==='*'?'all':ids[0]):(ctx.kids.length===1?ctx.kids[0].id:'');
   return{title:vClean(t.o),kid,pts,slot}}
@@ -544,7 +558,14 @@ function vSplit(s){
  s=String(s).replace(/(\d)\.(?=\s*[A-Za-zÄÖÜäöüß0-9])/g,'$1\u0001');
  const parts=s.split(/[.!?;\n]+/).map(x=>x.replace(/\u0001/g,'.').trim()).filter(Boolean),out=[];
  parts.forEach(p=>{let rest=p;for(let g=0;g<20;g++){const m=R_CON.exec(vN(rest));if(!m)break;const left=rest.slice(0,m.index).trim();if(left)out.push(left);rest=rest.slice(m.index+m[0].length).trim()}if(rest)out.push(rest)});
- return out.flatMap(vMealSplit)}
+ return out.flatMap(vMealSplit).flatMap(vWdExpand)}
+function vWdExpand(c){
+ const l=vN(c),alt=Object.keys(V_WDN).join('|');
+ const m=new RegExp('\\b(?:am\\s+)?(?:'+alt+')s?(?:(?:\\s*,\\s*|\\s+und\\s+|\\s+sowie\\s+)(?:am\\s+)?(?:'+alt+')s?)+(?=$|[\\s,.])').exec(l);
+ if(!m)return[c];
+ const ws=[...m[0].matchAll(new RegExp('\\b(?:'+alt+')s?\\b','g'))].map(x=>c.substr(m.index+x.index,x[0].length));
+ if(ws.length<2||ws.length>7)return[c];
+ return ws.map(w=>(c.slice(0,m.index)+w+c.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim())}
 /* Mehrere Mahlzeiten in einem Satz ("zum Frühstück Müsli, zum Mittagessen Pasta ...") trennen */
 const R_MSLOT=/\b(?:(?:zum|zur|als|fur|furs|beim|zu)\s+)?(?:fruhstuck|fruehstueck|zmorge|mittagessen|zmittag|abendessen|znacht|nachtessen|abendbrot|nachtmahl)\b/g;
 function vMealSplit(c){
@@ -573,10 +594,10 @@ function vUnd(c,ctx,d){
   if(isDate&&(vRest(R,ctx).length<2||vRestL(L,ctx).length<2))continue;
   const a=vInfo(L,ctx),b=vInfo(R,ctx,a.type);
   if(a.type==='unk'||b.type==='unk')continue;
-  if(a.type!==b.type||((a.type==='ev'||a.type==='meal')&&(a.hasDate||a.hasTime)&&(b.hasDate||b.hasTime)))return[...vUnd(L,ctx,(d||0)+1),...vUnd(R,ctx,(d||0)+1)]}
+  if(a.type!==b.type||((a.type==='ev'||a.type==='meal')&&(a.hasDate||a.hasTime)&&(b.hasDate||b.hasTime))){let R2=R;if(a.type==='ev'&&b.type==='ev'&&a.hasDate&&!b.hasDate){const dm=new RegExp(R_DS.source,'i').exec(vN(L));if(dm)R2=L.substr(dm.index,dm[0].length)+' '+R}return[...vUnd(L,ctx,(d||0)+1),...vUnd(R2,ctx,(d||0)+1)]}}
  return[c]}
 function parseVoice(text,ctx){
- const s=String(text||'').replace(/\s+/g,' ').replace(/(^|[\s,.])(?:ü|u|ue)ber\s+morgen(?=$|[\s,.])/gi,'$1übermorgen').trim();if(!s)return[];
+ const s=String(text||'').replace(/\s+/g,' ').replace(/(^|[\s,.])(?:ü|u|ue)ber\s+morgen(?=$|[\s,.])/gi,'$1übermorgen').replace(/\b(n[aä]chste|n[aä]chsten|kommende|kommenden)\s+woche\s+(?:am\s+)?(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/gi,'$2 $1 Woche').trim();if(!s)return[];
  const cl=[];vSplit(s).forEach(c=>vUnd(c,ctx,0).forEach(x=>{x=x.replace(/^[,\s]+|[,\s]+$/g,'');if(x)cl.push(x)}));
  const out=[];let prev=null;
  cl.forEach(c=>{const inf=vInfo(c,ctx,prev);out.push({id:uid(),type:inf.type,src:c,f:vBuild(inf.type,c,ctx)});prev=inf.type});
@@ -928,7 +949,7 @@ const vOkD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'');
 const vQ=f=>vN(String(f.text||'')).trim();
 function vDelHits(f){
  const q=vQ(f),out=[];
- if(f.what==='ev'){if(vOkD(f.date))S.ev.filter(e=>evHit(e,f.date)&&(!q||vN(e.title).includes(q))).forEach(e=>out.push({t:e.title+(e.rep?' (nur dieser Tag)':''),go:()=>{if(e.rep)e.skip=(e.skip?e.skip+',':'')+f.date;else S.ev=S.ev.filter(z=>z.id!==e.id)}}))}
+ if(f.what==='ev'){if(!vOkD(f.date)&&q)S.ev.filter(e=>!e.rep&&e.date>=todayS()&&vN(e.title).includes(q)).sort((a,b)=>a.date<b.date?-1:1).forEach(e=>out.push({t:e.title+' ('+e.date.slice(8)+'.'+e.date.slice(5,7)+'.)',go:()=>{S.ev=S.ev.filter(z=>z.id!==e.id)}}));else if(vOkD(f.date))S.ev.filter(e=>evHit(e,f.date)&&(!q||vN(e.title).includes(q))).forEach(e=>out.push({t:e.title+(e.rep?' (nur dieser Tag)':''),go:()=>{if(e.rep)e.skip=(e.skip?e.skip+',':'')+f.date;else S.ev=S.ev.filter(z=>z.id!==e.id)}}))}
  else if(f.what==='meal'){const o=(S.meals||{})[f.date]||{};if(vOkD(f.date))MT.forEach(([k,n])=>{if(o[k]&&(!f.slot||f.slot===k)&&(!q||vN(o[k]).includes(q)))out.push({t:n+': '+o[k],go:()=>{delete o[k]}})})}
  else if(f.what==='item'){if(q)S.lists.forEach(l=>l.items.filter(i=>!i.done&&vN(i.t).includes(q)).forEach(i=>out.push({t:i.t+' ('+l.name+')',go:()=>{l.items=l.items.filter(z=>z.id!==i.id)}})))}
  else if(f.what==='task'){if(q)S.tasks.filter(x=>vN(x.title).includes(q)).forEach(x=>out.push({t:x.title,go:()=>{S.tasks=S.tasks.filter(z=>z.id!==x.id)}}))}
@@ -947,7 +968,7 @@ function vMovApply(f){let n=0;vMovHits(f).forEach(e=>{
  else{e.date=f.to;e.s=ns;e.e=ne}n++});return n}
 function vFields(it){
  const f=it.f;
- if(it.type==='ev')return `<input data-vf="title" value="${esc(f.title)}" maxlength="40" placeholder="Titel" aria-label="Titel"><div class="two"><input type="date" data-vf="date" value="${esc(f.date)}" aria-label="Datum"><select data-vf="who" aria-label="Für wen">${vOpt(vWhoOpts(),f.who)}</select></div><label class="rev"><input type="checkbox" data-vf="all" ${f.all?'checked':''}> Ganztägig</label>${f.all?'':`<div class="two"><input type="time" data-vf="s" value="${esc(f.s)}" aria-label="Beginn"><input type="time" data-vf="e" value="${esc(f.e)}" aria-label="Ende"></div>`}`;
+ if(it.type==='ev')return `<input data-vf="title" value="${esc(f.title)}" maxlength="40" placeholder="Titel" aria-label="Titel"><div class="two"><input type="date" data-vf="date" value="${esc(f.date)}" aria-label="Datum"><select data-vf="who" aria-label="Für wen">${vOpt(vWhoOpts(),f.who)}</select></div><label class="rev"><input type="checkbox" data-vf="all" ${f.all?'checked':''}> Ganztägig</label><select data-vf="rep" aria-label="Wiederholung">${repOpts(f.rep)}</select>${f.all?'':`<div class="two"><input type="time" data-vf="s" value="${esc(f.s)}" aria-label="Beginn"><input type="time" data-vf="e" value="${esc(f.e)}" aria-label="Ende"></div>`}`;
  if(it.type==='item')return `<select data-vf="list" aria-label="Liste">${vOpt(S.lists.map(l=>[l.id,l.name]),f.list)}</select><textarea data-vf="text" rows="3" placeholder="Ein Eintrag pro Zeile" aria-label="Einträge">${esc(f.text)}</textarea>`;
  if(it.type==='task')return `<input data-vf="title" value="${esc(f.title)}" maxlength="60" placeholder="Aufgabe" aria-label="Aufgabe"><div class="two"><select data-vf="kid" aria-label="Für wen">${vOpt([['','Kind wählen'],['all','Alle Kinder'],...S.kids.map(k=>[k.id,k.name])],f.kid)}</select><select data-vf="pts" aria-label="Punkte">${vOpt([1,2,3,5,10].map(n=>[n,n+(n===1?' Punkt':' Punkte')]),f.pts)}</select></div><select data-vf="slot" aria-label="Wann">${vOpt([['frueh','Früh'],['mittag','Mittag'],['abend','Abend']],f.slot)}</select>`;
  if(it.type==='meal')return `<div class="two"><input type="date" data-vf="date" value="${esc(f.date)}" aria-label="Datum"><select data-vf="slot" aria-label="Mahlzeit">${vOpt(MT.map(m=>[m[0],m[1]]),f.slot)}</select></div><input data-vf="text" value="${esc(f.text)}" maxlength="40" placeholder="z. B. Spaghetti" aria-label="Essen">`;
@@ -1025,7 +1046,7 @@ function vSave(){
  let n=0;
  its.forEach(it=>{
   const f=it.f;
-  if(it.type==='ev'){const s0=f.all?'08:00':(f.s||'08:00');let e0=f.all?'09:00':(f.e||'09:00');if(tm(e0)<=tm(s0))e0=vPlus1(s0);S.ev.push({id:uid(),title:String(f.title).trim().slice(0,40),date:f.date,s:s0,e:e0,all:!!f.all,who:f.who||'fam'});n++}
+  if(it.type==='ev'){const s0=f.all?'08:00':(f.s||'08:00');let e0=f.all?'09:00':(f.e||'09:00');if(tm(e0)<=tm(s0))e0=vPlus1(s0);S.ev.push({id:uid(),title:String(f.title).trim().slice(0,40),date:f.date,s:s0,e:e0,all:!!f.all,who:f.who||'fam',rep:f.rep||'',until:''});n++}
   else if(it.type==='del'){vDelHits(f).forEach(h=>{h.go();n++})}
   else if(it.type==='mov'){n+=vMovApply(f)}
   else if(it.type==='item'){let l=S.lists.find(x=>x.id===f.list)||S.lists[0];if(!l){l={id:uid(),name:'Einkauf',items:[]};S.lists.push(l)}
