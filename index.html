@@ -565,7 +565,13 @@ function vWdExpand(c){
  if(!m)return[c];
  const ws=[...m[0].matchAll(new RegExp('\\b(?:'+alt+')s?\\b','g'))].map(x=>c.substr(m.index+x.index,x[0].length));
  if(ws.length<2||ws.length>7)return[c];
- return ws.map(w=>(c.slice(0,m.index)+w+c.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim())}
+ const e=m.index+m[0].length;
+ let a=c.lastIndexOf(',',m.index-1)+1,z=c.indexOf(',',e);if(z<0)z=c.length;
+ if(/\buhr\b|\d:\d\d/.test(l.slice(a,m.index))){const u=l.lastIndexOf(' und ',m.index);if(u>=a)a=u+5}
+ const pre=c.slice(0,a).replace(/[,\s]+(?:und\s*)?$/i,'').trim(),post=c.slice(z).replace(/^[,\s]+/,'').trim();
+ const seg=c.slice(a,z);
+ const out=ws.map(w=>(seg.slice(0,m.index-a)+w+seg.slice(e-a)).replace(/\s+/g,' ').trim());
+ return[pre,...out,post].filter(Boolean)}
 /* Mehrere Mahlzeiten in einem Satz ("zum Frühstück Müsli, zum Mittagessen Pasta ...") trennen */
 const R_MSLOT=/\b(?:(?:zum|zur|als|fur|furs|beim|zu)\s+)?(?:fruhstuck|fruehstueck|zmorge|mittagessen|zmittag|abendessen|znacht|nachtessen|abendbrot|nachtmahl)\b/g;
 function vMealSplit(c){
