@@ -557,6 +557,27 @@ input,select,.btn,.seg button,.lockbtn,.ar,.chip{border-radius:var(--r-in)}
 .wg .face line#hs{stroke:#E5484D}
 .wg .face{width:min(100%,300px)}
 .wg .face circle:first-child{stroke-width:3.2}
+
+/* Woche: kein dunkler Rand, Zeit nie abgeschnitten */
+.cwk .ev,.cwk .ad span{border-left:0!important;background:color-mix(in srgb,var(--kc) 45%,#fff)!important;color:var(--ink)!important}
+:root[data-theme=dark] .cwk .ev,:root[data-theme=dark] .cwk .ad span{background:color-mix(in srgb,var(--kc) 55%,var(--surface))!important;color:#fff!important}
+.cwk .ev{padding:2px 6px;line-height:1.2}
+.cwk .ev b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwk .ev small{display:block;white-space:nowrap;font-size:11px;font-weight:700;margin:0}
+.cwk .ev .wh{display:none}
+.cwk .ev:hover .wh{display:block}
+.cwk .ev:hover b{white-space:normal}
+.cwk .ev:hover small{white-space:normal}
+.cwk .ev .x{display:none}.cwk .ev:hover .x{display:block}
+/* Tagesansicht: Monatskalender so hoch wie die Terminkachel */
+@media (min-width:900px){
+ .dayv{align-items:stretch}
+ .dayv>.wg:first-child{display:flex;flex-direction:column}
+ .dayv>.wg:first-child .mg.sm{flex:1;grid-auto-rows:1fr;align-content:stretch}
+ .dayv>.wg:first-child .mg.sm b{align-self:end}
+ .dayv>.wg:first-child .mg.sm div{min-height:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.15em}
+ .dayv>.wg:last-child{min-height:520px}
+}
 </style>
 </head>
 <body>
@@ -1040,7 +1061,7 @@ const tm=s=>{const[a,b]=String(s).split(':').map(Number);return a*60+(b||0)};
 const pc=id=>{const k=kidOf(id);return k?kc(k):({fam:'#6c7ae0',eltern:'#2fa36b'})[id]||'#888'};
 const wn=id=>{const k=kidOf(id);return k?k.name:id==='eltern'?'Eltern':'Familie'};
 const evLay=l=>{const o={},a=l.slice().sort((x,y)=>tm(x.s)-tm(y.s)||tm(y.e)-tm(x.e));let g=[],end=0;const fl=()=>{const cols=[];g.forEach(e=>{let c=cols.findIndex(t=>t<=tm(e.s));if(c<0){c=cols.length;cols.push(0)}cols[c]=Math.max(tm(e.e),tm(e.s)+30);o[e.id]={c,n:0}});g.forEach(e=>o[e.id].n=cols.length);g=[]};a.forEach(e=>{if(g.length&&tm(e.s)>=end)fl();if(!g.length)end=0;g.push(e);end=Math.max(end,tm(e.e),tm(e.s)+30)});fl();return o};
-const evB=(e,L)=>`<div class="ev" data-a="evedit" data-id="${e.id}" data-w="${e.date}" style="--kc:${pc(e.who)};${L&&L[e.id]&&L[e.id].n>1?'left:calc('+L[e.id].c+'*100%/'+L[e.id].n+' + 2px);right:auto;width:calc(100%/'+L[e.id].n+' - 4px);':''}top:${(Math.max(360,tm(e.s))-360)*44/60}px;height:${Math.max(24,(tm(e.e)-Math.max(360,tm(e.s)))*44/60)}px"><b>${esc(e.title)}${e.rep?' ↻':''}</b><small>${esc(e.s)}–${esc(e.e)} · ${esc(wn(e.who))}</small><button class="x" data-a="evdel" data-w="${e.date}" data-id="${e.id}" aria-label="Termin löschen">×</button></div>`;
+const evB=(e,L)=>`<div class="ev" data-a="evedit" data-id="${e.id}" data-w="${e.date}" style="--kc:${pc(e.who)};${L&&L[e.id]&&L[e.id].n>1?'left:calc('+L[e.id].c+'*100%/'+L[e.id].n+' + 2px);right:auto;width:calc(100%/'+L[e.id].n+' - 4px);':''}top:${(Math.max(360,tm(e.s))-360)*44/60}px;height:${Math.max(24,(tm(e.e)-Math.max(360,tm(e.s)))*44/60)}px"><b>${esc(e.title)}${e.rep?' ↻':''}</b><small>${esc(e.s)}–${esc(e.e)}</small><small class="wh">${esc(wn(e.who))}</small><button class="x" data-a="evdel" data-w="${e.date}" data-id="${e.id}" aria-label="Termin löschen">×</button></div>`;
 function calWeek(){const w=mon(cw),t=todayS(),n=new Date(),ny=(n.getHours()*60+n.getMinutes()-360)*44/60;
  return `<div class="cwk"><div class="hrs">${[...Array(16)].map((_,i)=>`<div>${i+6}</div>`).join('')}</div>${[...Array(7)].map((_,i)=>{const d=addD(w,i),es=evOn(d);return `<div class="dc"><div class="dh ${d===t?'tod':''}">${fmt(d,{weekday:'short',day:'numeric'})}</div><div class="ad">${es.filter(e=>e.all).map(e=>`<span data-a="evedit" data-id="${e.id}" data-w="${e.date}" style="--kc:${pc(e.who)}">${esc(e.title)}${e.rep?' ↻':''}<button class="x" data-a="evdel" data-w="${e.date}" data-id="${e.id}" aria-label="Termin löschen">×</button></span>`).join('')}</div><div class="dg" data-a="slotadd" data-id="${d}">${(()=>{const l=es.filter(e=>!e.all),L=evLay(l);return l.map(e=>evB(e,L)).join('')})()}${d===t&&ny>0&&ny<704?`<i class="now" style="top:${ny}px"></i>`:''}</div></div>`}).join('')}</div>`}
 function calMonth(sm,pick){const a=toD(cw),mo=a.getMonth(),st=mon(iso(new Date(a.getFullYear(),mo,1))),t=todayS();
