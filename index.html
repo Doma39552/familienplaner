@@ -275,6 +275,20 @@ input,select{font:inherit;padding:10px 12px;border-radius:14px;border:2px solid 
  .clk{font-size:34px}
  .cols{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
  .cols.one{grid-template-columns:minmax(0,520px)}
+ #app[data-v=lists],#app[data-v=rewards]{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-content:start}
+ #app[data-v=lists]>*,#app[data-v=rewards]>*{max-width:none!important}
+ #app[data-v=lists]>.lch,#app[data-v=lists]>form,#app[data-v=lists]>.empty,#app[data-v=rewards]>.hint,#app[data-v=rewards]>form,#app[data-v=rewards]>.empty,#app[data-v=rewards]>h2{grid-column:1/-1}
+ .kl .mg{gap:6px}.kl .mg div{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;border-radius:14px}
+ #dig{display:none}
+ .kc>div:last-child .hint[style]{color:var(--accent);font-size:20px;margin:10px 0 6px}
+ .kc>div:last-child .hl{font-size:20px}
+ .kl .mg span{font-size:18px}.kl .mg b{font-size:15px;padding-bottom:4px}
+ .tabs button i{filter:grayscale(.9) opacity(.7);transition:filter .2s}
+ .tabs button[aria-selected=true] i,.tabs button:hover i{filter:none}
+ .tabs button{color:var(--muted)}
+ .tabs button[aria-selected=true]{color:var(--accent)}
+ .clk{font-size:40px;letter-spacing:.5px}
+ .clk span{color:inherit}
  .vfab{bottom:24px;right:24px}
  .fab{bottom:96px}
 }
@@ -783,7 +797,7 @@ const mealEmo=n=>{n=n.toLowerCase();const K=[[/pizza/,'🍕'],[/pasta|spaghetti|
 const kwOf=w=>{const d=toD(w);d.setDate(d.getDate()+3);const j=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-j)/864e5-3+(j.getDay()+6)%7)/7)};
 function mealView(){const w=mon(mw),t=todayS(),days=[...Array(7)].map((_,i)=>addD(w,i));
  return `<div class="cbar"><button class="ar" data-a="mnav" data-id="-1" aria-label="Woche zurück">‹</button><button class="btn ghost" data-a="mnav" data-id="0">Heute</button><button class="ar" data-a="mnav" data-id="1" aria-label="Woche weiter">›</button><b>KW ${kwOf(w)}</b></div><div class="mwrap"><div class="mgrid"><span></span>${days.map(d=>`<div class="mh ${d===t?'tod':''}">${fmt(d,{weekday:'short',day:'numeric'})}</div>`).join('')}${MT.map(([k,n,c,e])=>`<div class="ml" title="${n}">${e}</div>`+days.map(d=>{const v=((S.meals||{})[d]||{})[k];return `<div class="mc" style="--kc:${c}" data-a="mealadd" data-id="${d}|${k}">${v?`<i>${mealEmo(v)}</i><span>${esc(v)}</span>`:''}</div>`}).join('')).join('')}</div></div>`}
-function setClock(){const n=new Date();document.getElementById('clk').innerHTML=n.toLocaleDateString('de-DE',{day:'numeric',month:'long'})+' <span>'+n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'</span>';const a=document.getElementById('hh'),b=document.getElementById('hm'),g=document.getElementById('dig');if(a){a.setAttribute('transform','rotate('+((n.getHours()%12)*30+n.getMinutes()/2)+' 50 50)');b.setAttribute('transform','rotate('+n.getMinutes()*6+' 50 50)')}if(g)g.textContent=n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+function setClock(){const n=new Date();document.getElementById('clk').innerHTML=n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});const a=document.getElementById('hh'),b=document.getElementById('hm'),g=document.getElementById('dig');if(a){a.setAttribute('transform','rotate('+((n.getHours()%12)*30+n.getMinutes()/2)+' 50 50)');b.setAttribute('transform','rotate('+n.getMinutes()*6+' 50 50)')}if(g)g.textContent=n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
 const KC=['#2A6BB8','#b866d9','#e2b714','#e0457b','#2fa36b','#f08a24'];
 const kc=k=>k.color||KC[S.kids.indexOf(k)%KC.length];
 let admin=false,adminUntil=0;
@@ -839,7 +853,7 @@ function render(){
   h+=`<h2>Eltern-PIN</h2><p class="hint">${S.pin?'Die PIN schützt das Bestätigen der Aufgaben.':'Noch keine PIN festgelegt.'}</p><button class="btn ghost" data-a="${S.pin?'chgpin':'setpin'}">${S.pin?'PIN ändern':'PIN festlegen'}</button><h2>Testdaten</h2><p class="hint">Füllt alle Bereiche mit erfundenen Beispielen zum Ausprobieren. Alles Eingefügte ist markiert und lässt sich mit einem Knopf wieder entfernen.</p><button class="btn ghost" data-a="demoadd">Testdaten einfügen</button><button class="btn ghost" data-a="democlr">Testdaten entfernen</button><h2>Neue Woche</h2><p class="hint">Setzt alle Aufgaben auf offen zurück. Die Punkte bleiben erhalten.</p><button class="btn ghost" data-a="week">Aufgaben zurücksetzen</button><p class="hint" style="margin-top:20px">Alle Daten bleiben auf diesem Gerät gespeichert.</p>`;
  }
  if(v==='family'&&!admin)h=`<div class="empty"><p>Dieser Bereich ist nur für Eltern.</p><button class="btn" data-a="lock">Mit PIN entsperren</button></div>`;
- const ap=document.getElementById('app');ap.classList.toggle('adm',admin);ap.innerHTML=h;bump=null;setClock();
+ const ap=document.getElementById('app');ap.classList.toggle('adm',admin);ap.dataset.v=S.view;ap.innerHTML=h;bump=null;setClock();
 }
 function demoFill(){
  const t=todayS(),A=S.kids[0]&&S.kids[0].id,B=S.kids[1]&&S.kids[1].id||A;if(!A)return;
