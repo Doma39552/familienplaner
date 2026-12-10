@@ -425,6 +425,50 @@ input,select,.btn,.seg button,.lockbtn,.ar,.chip{border-radius:var(--r-in)}
 :root[data-theme=dark] .dev small,:root[data-theme=dark] .dev i{color:rgba(255,255,255,.8)}
 :root[data-theme=dark] .wg,:root[data-theme=dark] .dc,:root[data-theme=dark] .mg:not(.sm) div{box-shadow:none}
 @media (min-width:900px){#app[data-v=cal] .add{display:none}}
+
+/* Layout nach Vorbild-Proportionen, kräftige Farben */
+:root{--bg:#DCE6F8;--line:#CBD7EF}
+@media (min-width:900px){
+ .hg{grid-template-columns:1fr 1.15fr 1fr;grid-template-areas:"uhr kal kind" "wetter term essen";grid-template-rows:1.2fr 1fr;gap:20px}
+ .hg>.wg.kl{grid-area:kal}.hg>.wg.tm{grid-area:term}.hg>.wg.kd{grid-area:kind}.hg>.wg.ess{grid-area:essen}
+ .hg>.wg:nth-child(1){grid-area:uhr}.hg>.wg:nth-child(2){grid-area:wetter}
+}
+.dig{font:800 clamp(44px,4.4vw,72px)/1 var(--fh);letter-spacing:-1px}
+.wg .face{display:block;width:min(100%,260px);height:auto;margin:10px auto 0;filter:drop-shadow(0 4px 10px rgba(20,30,60,.18))}
+.wg .face circle:first-child{stroke:var(--ink);stroke-width:5;fill:#fff}
+.wg .face line{stroke:var(--ink)}
+.wg .face #hh,.wg .face #hm{stroke:var(--ink)}
+.wg .face circle:last-child{fill:#E5484D}
+.wxb{display:flex;align-items:center;gap:10px}.wxi{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#FFB43C;color:#fff}.wxi svg{width:34px;height:34px}
+.wxh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.wxh>div{background:#EEF3FF;border-radius:16px;padding:10px 4px;text-align:center;display:grid;gap:4px;justify-items:center}
+.wxh svg{width:28px;height:28px;color:#4F7BFF}.wxh b{font-size:1.05em}
+.kl .mg div{min-height:clamp(44px,5.6vh,64px)}
+.hl{border-radius:16px;padding:12px 14px;margin:8px 0;background:color-mix(in srgb,var(--kc) 30%,#fff);font-weight:700}
+.hl i{display:none}.hl span{font-weight:800;margin-right:10px;color:color-mix(in srgb,var(--kc) 65%,#000)}
+.ec{background:color-mix(in srgb,var(--kc) 24%,#fff);border-left:6px solid var(--kc)}
+.kd .kr{border-radius:20px;padding:12px;background:color-mix(in srgb,var(--kc) 26%,#fff)}
+.kd .coin{background:#FFB43C;color:#3a2600;font-weight:800;border-radius:999px;padding:2px 10px}
+.kd .tk{background:#fff}.kd .tk.ok{background:#CFF3DD}
+.dev,.sl,.mg:not(.sm) em{background:color-mix(in srgb,var(--kc) 34%,#fff)}
+
+.kd,.ess{display:flex;flex-direction:column}.kd .kr{flex:1;display:flex;flex-direction:column;justify-content:center}.ess .ec{flex:1;margin-bottom:8px}.ess .ec:last-child{margin-bottom:0}
+.kd .kr{background:color-mix(in srgb,var(--kc) 42%,#fff)}
+.ec{background:color-mix(in srgb,var(--kc) 40%,#fff)}
+.hl{background:color-mix(in srgb,var(--kc) 45%,#fff)}
+.wxh>div{background:#D9E6FF}
+:root{--bg:#D3E0F7}
+.dev,.sl,.mg:not(.sm) em{background:color-mix(in srgb,var(--kc) 55%,#fff)}
+
+/* Kalender: kräftige Termine, rote Heute-Markierung */
+.mg:not(.sm) em,.dev,.sl{background:var(--kc)!important;color:#fff!important;font-weight:800}
+.dev small,.dev i{color:rgba(255,255,255,.85)!important}
+.mg:not(.sm) div{border-radius:20px}
+.mg:not(.sm) div>b,.mg:not(.sm) div>span:first-child{font-size:1.05em}
+.mg .tod span{background:#E5484D!important;color:#fff!important}
+.cbar b,.cbar h2{font-size:1.5em}
+.seg3 button.on{background:#E5484D;color:#fff}
+@media (min-width:900px){#app[data-v=cal] .mg:not(.sm) div{min-height:calc((100vh - 330px)/6)}}
 </style>
 </head>
 <body>
@@ -483,11 +527,11 @@ const wxPlace=()=>S.wxLoc&&S.wxLoc.lat!=null?S.wxLoc:{lat:47.139,lon:8.431,name:
 async function loadWx(){
  const L=wxPlace();
  try{
-  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+L.lat+'&longitude='+L.lon+'&current=temperature_2m,apparent_temperature,precipitation,weather_code,pressure_msl&timezone=auto');
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+L.lat+'&longitude='+L.lon+'&current=temperature_2m,apparent_temperature,precipitation,weather_code,pressure_msl&hourly=temperature_2m,weather_code&forecast_hours=4&timezone=auto');
   if(!r.ok)throw new Error('http');
-  const c=(await r.json()).current;
+  const J=await r.json(),c=J.current,H=J.hourly||{};
   if(!c||c.temperature_2m==null)throw new Error('data');
-  wx={t:Math.round(c.temperature_2m)+'°',f:Math.round(c.apparent_temperature)+'°',code:c.weather_code,txt:wxText(c.weather_code),r:(c.precipitation||0)+' mm',p:Math.round(c.pressure_msl)+' mb',place:L.name,at:Date.now()};wxLast=Date.now();
+  wx={t:Math.round(c.temperature_2m)+'°',f:Math.round(c.apparent_temperature)+'°',code:c.weather_code,txt:wxText(c.weather_code),r:(c.precipitation||0)+' mm',p:Math.round(c.pressure_msl)+' mb',place:L.name,h:((H.time||[]).slice(1,4)).map((x,i)=>({h:x.slice(11,16),t:Math.round(H.temperature_2m[i+1])+'°',code:H.weather_code[i+1]})),at:Date.now()};wxLast=Date.now();
  }catch(e){if(!wx)wxMsg=navigator.onLine===false?'Kein Internet. Wetter fehlt.':'Wetter gerade nicht erreichbar.'}
  wxShow()}
 function startWx(){clearInterval(wxTimer);loadWx();wxTimer=setInterval(loadWx,600000)}
@@ -925,9 +969,9 @@ function homeView(){const hr=new Date().getHours(),gr=hr<11?'Guten Morgen':hr<18
   const nav=`<div class="hl"><button class="ar" data-a="hnav" data-id="-1" aria-label="Vorheriger Tag">‹</button><button class="btn ghost" data-a="hnav" data-id="0">Heute</button><button class="ar" data-a="hnav" data-id="1" aria-label="Nächster Tag">›</button></div>`;
   const lab=hoff===0?'Heute':hoff===1?'Morgen':fmt(d,{weekday:'long',day:'numeric',month:'numeric'});
   return nav+`<p class="hint" style="margin:4px 0"><b>${lab}</b></p>`+(l.length?l.map(e=>`<div class="hl" style="--kc:${pc(e.who)}"><i></i><span>${e.all?'Ganztägig':esc(e.s)}</span> ${esc(e.title)}</div>`).join(''):'<p class="hint">Keine Termine.</p>')})();
- const face=`<svg viewBox="0 0 100 100" width="120" height="120" aria-label="Uhr"><circle cx="50" cy="50" r="47" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>${[...Array(12)].map((_,i)=>`<line x1="50" y1="7" x2="50" y2="${i%3?11:14}" stroke="var(--muted)" stroke-width="${i%3?1.5:2.5}" transform="rotate(${i*30} 50 50)"/>`).join('')}<line id="hh" x1="50" y1="50" x2="50" y2="27" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line id="hm" x1="50" y1="50" x2="50" y2="14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="var(--accent)"/></svg>`;
- const w=wx?`<div class="big">${awI(wx.code)} ${wv(wx.t)}</div><p class="hint">${wv(wx.txt)}</p><small>Gefühlt ${wv(wx.f)} · Regen ${wv(wx.r)}<br>Luftdruck ${esc(String(wx.p==null?'–':wx.p).replace('mb','hPa'))}<br>${wv(wx.place)}</small>`:`<p class="hint">${esc(wxMsg)}</p>`;
- return `<h2 class="greet">${gr}, Familie</h2><div class="hg"><div class="wg"><h3>Uhr</h3>${face}<div class="big" id="dig"></div><p class="hint">${fmt(t,{weekday:'long',day:'numeric',month:'long'})}</p></div><div class="wg"><h3>Wetter</h3>${w}</div><div class="wg ess"><h3>Essen heute</h3>${MT.map(([k,n,c])=>{const m=((S.meals||{})[t]||{})[k];return `<div class="ec" style="--kc:${c}"><span class="me">${m?mealEmo(m):ic('plate')}${m&&/suppe|eintopf|pasta|spaghetti|nudel|lasagne|reis|pizza|hähnchen|huhn|fisch|burger/i.test(m)?'<i class="st"></i>':''}</span><div><small>${n}</small><b>${m?esc(m):'–'}</b></div></div>`}).join('')}</div><div class="wg kl"><h3>${fmt(t,{month:'long',year:'numeric'})}</h3><div class="kc"><div>${(cw=t,calMonth(true))}</div><div><h3 style="font-size:16px">Termine</h3>${upc}</div></div></div><div class="wg kd"><h3>Aufgaben &amp; Punkte</h3><p class="sub">${sn}</p>${S.kids.map(k=>{const m=S.tasks.filter(x=>x.kid===k.id&&x.slot===slot),d=m.filter(x=>x.done).length;return `<div class="kr" style="--kc:${kc(k)}"><div class="kh2"><span class="av s">${k.img?`<img src="${k.img}" alt="">`:k.emoji}</span><b>${esc(k.name)}</b><span class="ct">${d}/${m.length}</span><span class="coin">${k.pts}</span></div><div class="pg"><i style="width:${m.length?Math.round(d/m.length*100):0}%"></i></div><div class="tl">${m.map(x=>`<span class="tk ${x.done?'ok':''}">${x.done?ic('check'):''}${esc(x.title)}</span>`).join('')||'<span class="hint">Keine Aufgaben.</span>'}</div></div>`}).join('')||'<p class="hint">Noch keine Kinder.</p>'}</div></div>`}
+ const face=`<svg viewBox="0 0 100 100" class="face" aria-label="Uhr"><circle cx="50" cy="50" r="47" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>${[...Array(12)].map((_,i)=>`<line x1="50" y1="7" x2="50" y2="${i%3?11:14}" stroke="var(--muted)" stroke-width="${i%3?1.5:2.5}" transform="rotate(${i*30} 50 50)"/>`).join('')}<line id="hh" x1="50" y1="50" x2="50" y2="27" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line id="hm" x1="50" y1="50" x2="50" y2="14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="var(--accent)"/></svg>`;
+ const w=wx?`<div class="big wxb"><span class="wxi">${awI(wx.code)}</span> ${wv(wx.t)}</div><p class="hint">${wv(wx.txt)}</p>${(wx.h||[]).length?`<div class="wxh">${wx.h.map(x=>`<div><small>${esc(x.h)}</small><span>${awI(x.code)}</span><b>${esc(x.t)}</b></div>`).join('')}</div>`:''}<small>Gefühlt ${wv(wx.f)} · Regen ${wv(wx.r)}<br>Luftdruck ${esc(String(wx.p==null?'–':wx.p).replace('mb','hPa'))}<br>${wv(wx.place)}</small>`:`<p class="hint">${esc(wxMsg)}</p>`;
+ return `<h2 class="greet">${gr}, Familie</h2><div class="hg"><div class="wg"><h3>Uhr</h3><div class="big dig" id="dig">${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</div><p class="hint">${fmt(t,{weekday:'long',day:'numeric',month:'long'})}</p>${face}<p class="hint" hidden>${fmt(t,{weekday:'long',day:'numeric',month:'long'})}</p></div><div class="wg"><h3>Wetter</h3>${w}</div><div class="wg ess"><h3>Essen heute</h3>${MT.map(([k,n,c])=>{const m=((S.meals||{})[t]||{})[k];return `<div class="ec" style="--kc:${c}"><span class="me">${m?mealEmo(m):ic('plate')}${m&&/suppe|eintopf|pasta|spaghetti|nudel|lasagne|reis|pizza|hähnchen|huhn|fisch|burger/i.test(m)?'<i class="st"></i>':''}</span><div><small>${n}</small><b>${m?esc(m):'–'}</b></div></div>`}).join('')}</div><div class="wg kl"><h3>${fmt(t,{month:'long',year:'numeric'})}</h3>${(cw=t,calMonth(true))}</div><div class="wg tm"><h3>Termine</h3>${upc}</div><div class="wg kd"><h3>Aufgaben &amp; Punkte</h3><p class="sub">${sn}</p>${S.kids.map(k=>{const m=S.tasks.filter(x=>x.kid===k.id&&x.slot===slot),d=m.filter(x=>x.done).length;return `<div class="kr" style="--kc:${kc(k)}"><div class="kh2"><span class="av s">${k.img?`<img src="${k.img}" alt="">`:k.emoji}</span><b>${esc(k.name)}</b><span class="ct">${d}/${m.length}</span><span class="coin">${k.pts}</span></div><div class="pg"><i style="width:${m.length?Math.round(d/m.length*100):0}%"></i></div><div class="tl">${m.map(x=>`<span class="tk ${x.done?'ok':''}">${x.done?ic('check'):''}${esc(x.title)}</span>`).join('')||'<span class="hint">Keine Aufgaben.</span>'}</div></div>`}).join('')||'<p class="hint">Noch keine Kinder.</p>'}</div></div>`}
 function schoolView(){const sel=S.sel,D=['Mo','Di','Mi','Do','Fr'],list=S.sch.filter(x=>sel==='all'||x.kid===sel);
  return `<div class="sch">${D.map((n,i)=>`<div class="sd"><b>${n}</b>${list.filter(x=>x.d===i+1).sort((a,b)=>tm(a.s)-tm(b.s)).map(x=>`<div class="sl" style="--kc:${pc(x.kid)}"><small>${esc(x.s)}–${esc(x.e)}${sel==='all'?' '+esc((kidOf(x.kid)||{}).emoji||''):''}</small>${esc(x.sub)}<button class="x" data-a="del" data-w="sch" data-id="${x.id}" aria-label="Stunde löschen">×</button></div>`).join('')}</div>`).join('')}</div>`+(list.length?'':'<p class="empty">Noch kein Stundenplan. Stunden fügen die Eltern hinzu.</p>')+(S.kids.length?`<form class="add" data-f="lesson"><input name="title" placeholder="Fach, z. B. Mathe" required maxlength="30"><div class="two"><select name="d" aria-label="Tag">${D.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}</select><select name="kid" aria-label="Kind">${S.kids.map(k=>`<option value="${k.id}" ${k.id===sel?'selected':''}>${k.emoji} ${esc(k.name)}</option>`).join('')}</select></div><div class="two"><input type="time" name="s" value="08:00"><input type="time" name="e" value="08:45"></div><button class="btn">Stunde hinzufügen</button></form>`:'<p class="empty">Lege zuerst unter „Eltern“ ein Kind an.</p>')}
 function listView(){const L=S.lists,cur=L.find(l=>l.id===S.ls)||L[0];
