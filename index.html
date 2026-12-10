@@ -506,6 +506,29 @@ input,select,.btn,.seg button,.lockbtn,.ar,.chip{border-radius:var(--r-in)}
 
 .rn .trk{margin-right:26px}
 .kd .kr:not(:last-child){margin-bottom:12px}
+
+/* Kalender: Feld beim Drüberfahren grösser */
+@media (min-width:900px){
+ #app[data-v=cal] .mg:not(.sm) div{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;position:relative}
+ #app[data-v=cal] .mg:not(.sm) div:hover{transform:scale(1.32);z-index:20;box-shadow:0 14px 34px rgba(20,30,70,.28);background:var(--surface)}
+ #app[data-v=cal] .mg:not(.sm) div:nth-child(7n+1):hover{transform-origin:left center}
+ #app[data-v=cal] .mg:not(.sm) div:nth-child(7n):hover{transform-origin:right center}
+ #app[data-v=cal] .mg:not(.sm) div:nth-last-child(-n+7):hover{transform-origin:center bottom}
+ #app[data-v=cal] .mg:not(.sm) div:hover em{white-space:normal;overflow:visible;text-overflow:clip}
+}
+/* Dunkelmodus */
+:root[data-theme=dark]{--bg:#0F1420}
+:root[data-theme=dark] .wg .face circle:first-child{fill:var(--surface)}
+:root[data-theme=dark] .wxh>div{background:color-mix(in srgb,#4F7BFF 25%,var(--surface))}
+:root[data-theme=dark] .hl{background:color-mix(in srgb,var(--kc) 45%,var(--surface));color:#fff}
+:root[data-theme=dark] .hl span{color:#fff}
+:root[data-theme=dark] .ec{background:color-mix(in srgb,var(--kc) 40%,var(--surface))}
+:root[data-theme=dark] .ec small{color:rgba(255,255,255,.8)}
+:root[data-theme=dark] .kd .kr{background:color-mix(in srgb,var(--kc) 40%,var(--surface))}
+:root[data-theme=dark] .goal{color:#fff}
+:root[data-theme=dark] .rn .trk{background:color-mix(in srgb,var(--kc) 30%,var(--surface))}
+:root[data-theme=dark] .sch .sd{background:var(--surface)}
+:root[data-theme=dark] .mg:not(.sm) div:hover{background:var(--surface)}
 </style>
 </head>
 <body>
