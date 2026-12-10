@@ -480,9 +480,10 @@ function vBuild(type,c,ctx){
  t.drop(R_DAYP);
  if(type==='ev'){
   const ids=vKids(t,ctx),who=vWho(ids,t),allday=!!t.take(/\bganztagig\b|\bden\s+ganzen\s+tag\b/);
+  t.drop(/\bin\s+der\s+fruh\b|\bmehrere\s+termine\b|\b(?:ich\s+bin|bin\s+ich|ich\s+habe|habe\s+ich|wir\s+sind|sind\s+wir|ich\s+gehe|gehe\s+ich|ich\s+muss|muss\s+ich)\b|\b(?:den|einen|ein|der|das)\s+termin\b/);
   t.drop(/\b(?:in|im|ins)\s+(?:den\s+|das\s+)?kalender\b|\b(?:trag|trage|eintragen|schreib|schreibe)\b|\bbitte\b|\b(?:wir|ich)\s+(?:haben|habe)\b|\b(?:muss|mussen|musst|soll|sollen|sollte)\b/);
   const s=tm?tm.s:'08:00';
-  return{title:vClean(t.o)||'Termin',date:dt||ctx.today,s,e:tm&&tm.e?tm.e:vPlus1(s),all:allday||!tm,who}}
+  return{title:vClean(t.o).replace(/^(?:(?:beim|bei|im|in|zum|zur|am|um|mit|den|der|das|ein|einen)\s+)+(?=\S)/i,'').replace(/(?:\s+(?:beim|bei|im|in|um|und|den|der))+$/i,'').trim()||'Termin',date:dt||ctx.today,s,e:tm&&tm.e?tm.e:vPlus1(s),all:allday||!tm,who}}
  if(type==='meal'){
   const slot=R_MFB.test(L)?'b':R_MFM.test(L)?'m':R_MFA.test(L)?'a':hint==='pm'?'a':hint==='am'?'b':'a';
   t.drop(/\b(?:zum|zur|als|fur|beim|am|im|auf|zu)\s+(?:fruhstuck|fruehstueck|mittagessen|abendessen|zmorge|zmittag|znacht|nachtessen|abendbrot|mittag|abend|essen)\b/);
@@ -535,7 +536,7 @@ function vRestL(L,ctx){const t=vText(L);vKids(t,ctx);t.drop(/\b(?:soll|sollen|so
 function vUnd(c,ctx,d){
  if((d||0)>5)return[c];
  const l=vN(c),cuts=[];let m;
- const re=/\bund\b/g;while((m=re.exec(l)))cuts.push([m.index,m.index+3,false]);
+ const re=/\bund\b/g;while((m=re.exec(l)))cuts.push([m.index,m.index+3,false]);const rc=/,/g;while((m=rc.exec(l)))cuts.push([m.index,m.index+1,false]);
  const rd=new RegExp(R_DS.source,'g');while((m=rd.exec(l)))if(m.index>0)cuts.push([m.index,m.index,true]);
  cuts.sort((a,b)=>a[0]-b[0]);
  for(const [a0,b0,isDate] of cuts){
@@ -547,7 +548,7 @@ function vUnd(c,ctx,d){
   if(a.type!==b.type||((a.type==='ev'||a.type==='meal')&&(a.hasDate||a.hasTime)&&(b.hasDate||b.hasTime)))return[...vUnd(L,ctx,(d||0)+1),...vUnd(R,ctx,(d||0)+1)]}
  return[c]}
 function parseVoice(text,ctx){
- const s=String(text||'').replace(/\s+/g,' ').trim();if(!s)return[];
+ const s=String(text||'').replace(/\s+/g,' ').replace(/(^|[\s,.])(?:ü|u|ue)ber\s+morgen(?=$|[\s,.])/gi,'$1übermorgen').trim();if(!s)return[];
  const cl=[];vSplit(s).forEach(c=>vUnd(c,ctx,0).forEach(x=>{x=x.replace(/^[,\s]+|[,\s]+$/g,'');if(x)cl.push(x)}));
  const out=[];let prev=null;
  cl.forEach(c=>{const inf=vInfo(c,ctx,prev);out.push({id:uid(),type:inf.type,src:c,f:vBuild(inf.type,c,ctx)});prev=inf.type});
