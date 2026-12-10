@@ -1,5 +1,5 @@
 // Service Worker: macht die App offline startbar. Datenbank-Anfragen werden nie zwischengespeichert.
-const V = 'familien-app-v40';
+const V = 'familien-app-v41';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'firebase-config.js'];
 const HOSTS = ['www.gstatic.com', 'fonts.gstatic.com', 'fonts.googleapis.com'];
 
