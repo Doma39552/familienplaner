@@ -515,7 +515,20 @@ function vSplit(s){
  s=String(s).replace(/(\d)\.(?=\s*[A-Za-zÄÖÜäöüß0-9])/g,'$1\u0001');
  const parts=s.split(/[.!?;\n]+/).map(x=>x.replace(/\u0001/g,'.').trim()).filter(Boolean),out=[];
  parts.forEach(p=>{let rest=p;for(let g=0;g<20;g++){const m=R_CON.exec(vN(rest));if(!m)break;const left=rest.slice(0,m.index).trim();if(left)out.push(left);rest=rest.slice(m.index+m[0].length).trim()}if(rest)out.push(rest)});
- return out}
+ return out.flatMap(vMealSplit)}
+/* Mehrere Mahlzeiten in einem Satz ("zum Frühstück Müsli, zum Mittagessen Pasta ...") trennen */
+const R_MSLOT=/\b(?:(?:zum|zur|als|fur|furs|beim|zu)\s+)?(?:fruhstuck|fruehstueck|zmorge|mittagessen|zmittag|abendessen|znacht|nachtessen|abendbrot|nachtmahl)\b/g;
+function vMealSplit(c){
+ const l=vN(c),ms=[];let m;const re=new RegExp(R_MSLOT.source,'g');
+ while((m=re.exec(l)))ms.push({a:m.index,b:m.index+m[0].length,k:/fruh|zmorge/.test(m[0])?'b':/mittag/.test(m[0])?'m':'a'});
+ if(new Set(ms.map(x=>x.k)).size<2)return[c];
+ const dm=new RegExp(R_DS.source).exec(l),date=dm?c.slice(dm.index,dm.index+dm[0].length):'';
+ const clean=x=>x.replace(/^[\s,]+|[\s,]+$/g,'').replace(/^(?:und|dann|danach)\s+/i,'').trim();
+ const lead=l.slice(0,ms[0].a).replace(R_DS,' ').replace(/\b(?:es|gibt|wir|essen|bitte|am|im|auf|in|den|die|der|das|eintragen|trag|trage|essensplan|speiseplan)\b/g,' ').replace(/[\s,]+/g,' ').trim();
+ const parts=[];
+ if(lead.length<3){ms.forEach((x,i)=>parts.push(clean(c.slice(x.a,i+1<ms.length?ms[i+1].a:c.length))))}
+ else{let st=0;ms.forEach(x=>{parts.push(clean(c.slice(st,x.b)));st=x.b});const tail=clean(c.slice(st));if(tail)parts.push(tail)}
+ return parts.filter(Boolean).map((x,i)=>date&&!new RegExp(R_DS.source).test(vN(x))?(date+' '+x):x)}
 const R_DS=vR(/\b(?:am\s+)?(?:WDX)\b|\b(?:heute|morgen|ubermorgen)\b/g);
 function vRest(R,ctx){const t=vText(R),h=vHint(t.l);vTimeA(t,h);vDate(t,ctx.today);vTimeB(t,h);t.drop(R_DAYP);return vClean(t.o)}
 function vRestL(L,ctx){const t=vText(L);vKids(t,ctx);t.drop(/\b(?:soll|sollen|sollte|muss|mussen|musst|hat|haben|ist|sind|gibt|es|wir|ich|bitte)\b/);return vClean(t.o)}
