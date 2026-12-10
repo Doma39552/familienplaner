@@ -478,6 +478,19 @@ input,select,.btn,.seg button,.lockbtn,.ar,.chip{border-radius:var(--r-in)}
 .kd .tk{background:color-mix(in srgb,var(--kc) 55%,#fff)!important;border:0!important;color:var(--ink)!important}
 .kd .tk.ok{background:#BFEBD2!important}
 :root[data-theme=dark] .kd .tk{color:#fff!important}
+
+/* Alle Bereiche: gleicher kräftiger Look */
+.mini{background:color-mix(in srgb,var(--kc) 42%,#fff);border:0;border-radius:20px}
+.mini.done,.mini.ok{background:#BFEBD2}
+#app[data-v=rewards] .row{border:0!important}
+#app[data-v=rewards] .row:nth-child(4n+1){background:color-mix(in srgb,#4F7BFF 32%,#fff)}
+#app[data-v=rewards] .row:nth-child(4n+2){background:color-mix(in srgb,#B15BE0 32%,#fff)}
+#app[data-v=rewards] .row:nth-child(4n+3){background:color-mix(in srgb,#2FB67A 32%,#fff)}
+#app[data-v=rewards] .row:nth-child(4n+4){background:color-mix(in srgb,#FFB43C 40%,#fff)}
+#app[data-v=lists] .row,#app[data-v=family] .row{background:color-mix(in srgb,#4F7BFF 18%,#fff)}
+.sch .sd{background:#fff}
+:root[data-theme=dark] .mini{background:color-mix(in srgb,var(--kc) 45%,var(--surface))}
+:root[data-theme=dark] #app[data-v=rewards] .row,:root[data-theme=dark] #app[data-v=lists] .row{background:var(--surface)}
 </style>
 </head>
 <body>
