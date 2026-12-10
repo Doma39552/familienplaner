@@ -469,6 +469,15 @@ input,select,.btn,.seg button,.lockbtn,.ar,.chip{border-radius:var(--r-in)}
 .cbar b,.cbar h2{font-size:1.5em}
 .seg3 button.on{background:#E5484D;color:#fff}
 @media (min-width:900px){#app[data-v=cal] .mg:not(.sm) div{min-height:calc((100vh - 330px)/6)}}
+
+/* Kalender wie Termine-Kachel: getönte Zeilen, dunkle Schrift */
+.mg:not(.sm) em,.dev,.sl{background:color-mix(in srgb,var(--kc) 45%,#fff)!important;color:var(--ink)!important}
+.dev small,.dev i{color:color-mix(in srgb,var(--kc) 60%,#000)!important}
+:root[data-theme=dark] .mg:not(.sm) em,:root[data-theme=dark] .dev,:root[data-theme=dark] .sl{background:color-mix(in srgb,var(--kc) 55%,var(--surface))!important;color:#fff!important}
+/* Aufgaben-Chips: getönt statt weiss */
+.kd .tk{background:color-mix(in srgb,var(--kc) 55%,#fff)!important;border:0!important;color:var(--ink)!important}
+.kd .tk.ok{background:#BFEBD2!important}
+:root[data-theme=dark] .kd .tk{color:#fff!important}
 </style>
 </head>
 <body>
