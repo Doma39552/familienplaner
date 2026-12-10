@@ -450,6 +450,7 @@ const R_TASKW=vR(/\baufgabe\b|\b(?:\d+|NW)\s+punkte?\b/);
 const R_TASKV=/\b(?:soll|sollen|sollte|muss|mussen|musst)\b/;
 const R_SHOPL=/\beinkaufs?(?:liste|zettel)\b|\b(?:auf|in|zu|zur)\s+(?:die|der|den|dem|meine|unsere|unser|eine)\s+(?:\w+\s+)?(?:liste|zettel)\b|\bauf\s+die\s+\w*liste\b/;
 const R_SHOPV=/\b(?:kaufen|kauf|kaufe|besorgen|besorg|besorge|brauchen|brauche|brauch|mitbringen|nicht\s+vergessen|fehlt|fehlen|ausgegangen)\b/;
+const R_DELV=/\b(?:loschen|losch|losche|entfernen|entferne|streichen|streich|streiche|absagen|sag\s+\w+\s+ab|storniere|stornieren|wegmachen|mach\s+\w+\s+weg)\b/;
 const R_MEALS=/\b(?:fruhstuck|fruehstueck|mittagessen|abendessen|zmorge|znuni|zmittag|zvieri|znacht|nachtessen|abendbrot|nachtmahl|speiseplan|essensplan|menuplan|kochen|wir\s+essen)\b/;
 const R_MEALW=/\bgibt(?:'s|\s+es|s)\b|\bes\s+gibt\b/;
 const R_FOOD=/\b(?:pizza|pasta|spaghetti|nudeln|lasagne|suppe|eintopf|salat|reis|huhn|hahnchen|poulet|fisch|lachs|burger|musli|porridge|toast|brot|brotchen|eier|ruhrei|omelett|kuchen|torte|waffeln?|pfannkuchen|raclette|fondue|rosti|zopf|geschnetzeltes|schnitzel|braten|wurst|bratwurst|cervelat|gemuse|kartoffeln|pommes|tacos|wraps|sandwich|risotto|gratin|curry|knodel|spatzle|ravioli|tortellini|quiche|flammkuchen|resten?)\b/;
@@ -460,7 +461,8 @@ function vInfo(c,ctx,prev){
  const hasT=!!(A||B),hasD=!!dt;
  const kidM=ctx.kids.some(k=>new RegExp('\\b'+vN(k.name).trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'s?\\b').test(L))||/\b(?:beide|beiden|alle\s+kinder)\b/.test(L);
  let type='unk';
- if(R_TASKW.test(L))type='task';
+ if(R_DELV.test(L)&&(R_EVT.test(L)||/\b(?:termine?|kalender|alle|alles)\b/.test(L))&&!R_SHOPL.test(L)&&!R_TASKW.test(L))type='del';
+ else if(R_TASKW.test(L))type='task';
  else if(R_SHOPL.test(L))type='item';
  else if(R_MEALS.test(L)&&!hasT)type='meal';
  else if(R_MEALW.test(L)&&!hasT&&!R_EVT.test(L))type='meal';
@@ -478,6 +480,10 @@ function vBuild(type,c,ctx){
  const t=vText(c),L=t.l,hint=vHint(L);
  const A=vTimeA(t,hint),dt=vDate(t,ctx.today),tm=A||vTimeB(t,hint);
  t.drop(R_DAYP);
+ if(type==='del'){
+  t.drop(R_DELV);
+  t.drop(/\b(?:alle|alles|samtliche|bitte|mal|den|die|das|dem|der|am|im|in|aus|vom|von|dem|kalender|meine|unsere|unseren|unsere|termine?n?|eintrage|eintrag|ich|will|mochte|wir|soll|sollen|kannst|du|auf|fur|dass)\b/);
+  return{date:dt||ctx.today,text:vClean(t.o)}}
  if(type==='ev'){
   const ids=vKids(t,ctx),who=vWho(ids,t),allday=!!t.take(/\bganztagig\b|\bden\s+ganzen\s+tag\b/);
   t.drop(/\bin\s+der\s+fruh\b|\bmehrere\s+termine\b|\b(?:ich\s+bin|bin\s+ich|ich\s+habe|habe\s+ich|wir\s+sind|sind\s+wir|ich\s+gehe|gehe\s+ich|ich\s+muss|muss\s+ich)\b|\b(?:den|einen|ein|der|das)\s+termin\b/);
@@ -506,9 +512,10 @@ function vBuild(type,c,ctx){
  t.drop(/\b(?:setz|setze|schreib|schreibe|pack|packe|tu|tue|trag|trage|fug|fuge|stell|stelle|kannst\s+du|bitte|noch|auch|mal|nicht\s+vergessen|vergiss)\b/);
  t.drop(/\b(?:auf|in|zu|zur|zum|an)\s+(?:(?:die|der|den|dem|meine|unsere|unser|eine)\s+)?(?:\w+\s+)?\w*(?:liste|zettel)\b|\b\w*(?:liste|zettel)\b/);
  t.drop(/\b(?:wir|ich|du|ihr|man|uns)\s+(?:brauchen|brauche|brauch|mussen|muss)\b|\b(?:brauchen|brauche|brauch)\b/);
+ t.drop(R_DELV);
  t.drop(/\b(?:kaufen|kauf|kaufe|besorgen|besorg|besorge|mitbringen|bring|bringe|holen|hol|hole|einkaufen|dazu|drauf|rauf|setzen|schreiben|packen|eintragen|eintrag|fehlt|fehlen|ausgegangen)\b/);
  t.drop(/\b(?:ist|sind|waren)\s+(?:alle|aus|leer)\b|\balle\b|\bleer\b/);
- return{list:li?li.id:'',text:vItemsText(t.o).join('\n')}}
+ return{list:li?li.id:'',text:vItemsText(String(t.o).replace(/\b(?:von|aus|vom)(?:\s+(?:der|die|dem|den))?\s*$/i,'').replace(/\b(?:von|aus|vom)\s+(?:der|die|dem|den)\b/gi,' ')).join('\n')}}
 const R_PTS=vR(/\b(\d+|NW)\s+punkte?n?\b/);
 /* Rede in einzelne Sätze teilen */
 const R_CON=vR(/\b(?:und\s+(?:dann|danach|noch|auss?erdem|zusatzlich)|danach|dann|auss?erdem|zusatzlich|ach\s+ja|ach\s+und|noch\s+etwas|als\s+nachstes|nachster\s+punkt|weiterhin)\b/);
@@ -893,15 +900,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b
 let vs=null;
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 const vctx=()=>({today:todayS(),slot,kids:S.kids.map(k=>({id:k.id,name:k.name})),lists:S.lists.map(l=>({id:l.id,name:l.name}))});
-const VT=[['ev','🗓️ Termin'],['item','🛒 Liste'],['task','✅ Aufgabe'],['meal','🍽️ Essen'],['unk','⏭️ Nicht speichern']];
+const VT=[['ev','🗓️ Termin'],['item','🛒 Liste'],['task','✅ Aufgabe'],['meal','🍽️ Essen'],['del','🗑️ Termine löschen'],['unk','⏭️ Nicht speichern']];
 const vOpt=(arr,cur)=>arr.map(([v,n])=>`<option value="${esc(v)}" ${String(cur)===String(v)?'selected':''}>${esc(n)}</option>`).join('');
 const vWhoOpts=()=>[...S.kids.map(k=>[k.id,k.name]),['fam','Familie'],['eltern','Eltern']];
+const vDelHits=f=>{const q=vN(String(f.text||'')).trim();return /^\d{4}-\d{2}-\d{2}$/.test(f.date||'')?S.ev.filter(e=>evHit(e,f.date)&&(!q||vN(e.title).includes(q))):[]};
+const vDelTxt=f=>{const h=vDelHits(f);return h.length?'Wird gelöscht ('+h.length+'): '+h.map(e=>e.title+(e.rep?' (nur dieser Tag)':'')).join(', '):'Keine passenden Termine an diesem Tag.'};
 function vFields(it){
  const f=it.f;
  if(it.type==='ev')return `<input data-vf="title" value="${esc(f.title)}" maxlength="40" placeholder="Titel" aria-label="Titel"><div class="two"><input type="date" data-vf="date" value="${esc(f.date)}" aria-label="Datum"><select data-vf="who" aria-label="Für wen">${vOpt(vWhoOpts(),f.who)}</select></div><label class="rev"><input type="checkbox" data-vf="all" ${f.all?'checked':''}> Ganztägig</label>${f.all?'':`<div class="two"><input type="time" data-vf="s" value="${esc(f.s)}" aria-label="Beginn"><input type="time" data-vf="e" value="${esc(f.e)}" aria-label="Ende"></div>`}`;
  if(it.type==='item')return `<select data-vf="list" aria-label="Liste">${vOpt(S.lists.map(l=>[l.id,l.name]),f.list)}</select><textarea data-vf="text" rows="3" placeholder="Ein Eintrag pro Zeile" aria-label="Einträge">${esc(f.text)}</textarea>`;
  if(it.type==='task')return `<input data-vf="title" value="${esc(f.title)}" maxlength="60" placeholder="Aufgabe" aria-label="Aufgabe"><div class="two"><select data-vf="kid" aria-label="Für wen">${vOpt([['','Kind wählen'],['all','Alle Kinder'],...S.kids.map(k=>[k.id,k.name])],f.kid)}</select><select data-vf="pts" aria-label="Punkte">${vOpt([1,2,3,5,10].map(n=>[n,n+(n===1?' Punkt':' Punkte')]),f.pts)}</select></div><select data-vf="slot" aria-label="Wann">${vOpt([['frueh','Früh'],['mittag','Mittag'],['abend','Abend']],f.slot)}</select>`;
  if(it.type==='meal')return `<div class="two"><input type="date" data-vf="date" value="${esc(f.date)}" aria-label="Datum"><select data-vf="slot" aria-label="Mahlzeit">${vOpt(MT.map(m=>[m[0],m[1]]),f.slot)}</select></div><input data-vf="text" value="${esc(f.text)}" maxlength="40" placeholder="z. B. Spaghetti" aria-label="Essen">`;
+ if(it.type==='del')return `<div class="two"><input type="date" data-vf="date" value="${esc(f.date)}" aria-label="Datum"><input data-vf="text" value="${esc(f.text)}" maxlength="40" placeholder="Titel (leer = alle)" aria-label="Titel enthält"></div><p class="vsrc" data-prev>${esc(vDelTxt(f))}</p>`;
  return `<p class="vsrc">„${esc(it.src)}“<br>Wähle oben die passende Art, oder lass den Eintrag weg.</p>`}
 const vCard=it=>`<div class="vc" data-vi="${esc(it.id)}"><div class="vch"><select data-vf="type" aria-label="Art des Eintrags">${vOpt(VT,it.type)}</select><button class="x" data-v="del" data-id="${esc(it.id)}" aria-label="Eintrag verwerfen">×</button></div>${vFields(it)}</div>`;
 function vRes(){
@@ -953,7 +963,8 @@ function vInput(e){
  const k=el.dataset.vf;
  if(k==='type'){if(e.type!=='change')return;it.type=el.value;it.f=vBuild(it.type,it.src,vctx());vRes();return}
  if(el.type==='checkbox'){it.f[k]=el.checked;if(k==='all'&&e.type==='change')vRes();return}
- it.f[k]=k==='pts'?+el.value:el.value}
+ it.f[k]=k==='pts'?+el.value:el.value;
+ if(it.type==='del'){const pv=card.querySelector('[data-prev]');if(pv)pv.textContent=vDelTxt(it.f)}}
 function vSave(){
  if(!vs)return;
  const err=m=>{document.getElementById('err').textContent=m};
@@ -962,6 +973,7 @@ function vSave(){
  its.forEach(it=>{
   const f=it.f,p='Eintrag '+(vs.items.indexOf(it)+1)+': ';
   if(it.type==='ev'){if(!String(f.title||'').trim())bad.push(p+'Bitte einen Titel eingeben.');else if(!dOk(f.date))bad.push(p+'Bitte ein Datum wählen.');else if(!f.all&&!/^\d{2}:\d{2}$/.test(f.s||''))bad.push(p+'Bitte eine Uhrzeit wählen.')}
+  else if(it.type==='del'){if(!vDelHits(f).length)bad.push(p+'Keine passenden Termine zum Löschen.')}
   else if(it.type==='item'){if(!String(f.text||'').trim())bad.push(p+'Bitte einen Eintrag eingeben.')}
   else if(it.type==='task'){if(!String(f.title||'').trim())bad.push(p+'Bitte einen Titel eingeben.');else if(!f.kid)bad.push(p+'Bitte ein Kind wählen.')}
   else if(it.type==='meal'){if(!String(f.text||'').trim())bad.push(p+'Bitte ein Essen eingeben.');else if(!dOk(f.date))bad.push(p+'Bitte ein Datum wählen.')}});
@@ -971,11 +983,12 @@ function vSave(){
  its.forEach(it=>{
   const f=it.f;
   if(it.type==='ev'){const s0=f.all?'08:00':(f.s||'08:00');let e0=f.all?'09:00':(f.e||'09:00');if(tm(e0)<=tm(s0))e0=vPlus1(s0);S.ev.push({id:uid(),title:String(f.title).trim().slice(0,40),date:f.date,s:s0,e:e0,all:!!f.all,who:f.who||'fam'});n++}
+  else if(it.type==='del'){vDelHits(f).forEach(e=>{if(e.rep)e.skip=(e.skip?e.skip+',':'')+f.date;else S.ev=S.ev.filter(z=>z.id!==e.id);n++})}
   else if(it.type==='item'){let l=S.lists.find(x=>x.id===f.list)||S.lists[0];if(!l){l={id:uid(),name:'Einkauf',items:[]};S.lists.push(l)}
    String(f.text).split(/\n|,/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!l.items.some(i=>!i.done&&String(i.t).toLowerCase()===x.toLowerCase())){l.items.push({id:uid(),t:x.slice(0,50),done:false});n++}})}
   else if(it.type==='task'){(f.kid==='all'?S.kids.map(k=>k.id):[f.kid]).forEach(k=>{if(kidOf(k)){S.tasks.push({id:uid(),title:String(f.title).trim().slice(0,60),pts:+f.pts||1,kid:k,slot:f.slot||'frueh',done:false});n++}})}
   else if(it.type==='meal'){S.meals=S.meals||{};const o=S.meals[f.date]||(S.meals[f.date]={});o[f.slot]=String(f.text).trim().slice(0,40);n++}});
- closeDlg();commit();msg(n===1?'1 Eintrag gespeichert':n+' Einträge gespeichert')}
+ closeDlg();commit();msg(its.some(i=>i.type==='del')?(n===1?'1 Änderung gespeichert':n+' Änderungen gespeichert'):(n===1?'1 Eintrag gespeichert':n+' Einträge gespeichert'))}
 $d.addEventListener('input',vInput);$d.addEventListener('change',vInput);
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-v]');if(!b||!dlg||dlg.m!=='voice')return;
