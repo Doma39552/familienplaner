@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#FBF6EC;--surface:#FFFDF8;--ink:#2B2A33;--muted:#5E5A66;--line:#E6DFD0;--accent:#1F6F5C;--accent-ink:#fff;--coin:#F2B632;--coin-ink:#4A3300;--ok:#2E8B57;--bad:#C2402D}
+--bg:#F1F4FA;--surface:#FFFFFF;--ink:#1E2433;--muted:#626B80;--line:#E3E8F2;--accent:#3466F0;--accent-ink:#fff;--sh:0 8px 26px rgba(30,40,80,.07);--coin:#F2B632;--coin-ink:#4A3300;--ok:#2E8B57;--bad:#C2402D}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1D1F26;--surface:#262932;--ink:#F3EEE3;--muted:#B9B4A8;--line:#3A3D48;--accent:#6FD0B3;--accent-ink:#12201B;--coin:#F6C445;--coin-ink:#3A2700;--ok:#4CD1A0;--bad:#FF8F7F}}
 :root[data-theme="dark"]{--bg:#1D1F26;--surface:#262932;--ink:#F3EEE3;--muted:#B9B4A8;--line:#3A3D48;--accent:#6FD0B3;--accent-ink:#12201B;--coin:#F6C445;--coin-ink:#3A2700;--ok:#4CD1A0;--bad:#FF8F7F}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -283,15 +283,23 @@ input,select{font:inherit;padding:10px 12px;border-radius:14px;border:2px solid 
  .kc>div:last-child .hint[style]{color:var(--accent);font-size:20px;margin:10px 0 6px}
  .kc>div:last-child .hl{font-size:20px}
  .kl .mg span{font-size:18px}.kl .mg b{font-size:15px;padding-bottom:4px}
- .tabs button i{filter:grayscale(.9) opacity(.7);transition:filter .2s}
- .tabs button[aria-selected=true] i,.tabs button:hover i{filter:none}
  .tabs button{color:var(--muted)}
  .tabs button[aria-selected=true]{color:var(--accent)}
  .clk{font-size:40px;letter-spacing:.5px}
  .clk span{color:inherit}
  .vfab{bottom:24px;right:24px}
  .fab{bottom:96px}
-}
+}.wg,.row,.chip,.cwk,.mwrap,.sch,.cbar+.mg{border:0!important;box-shadow:var(--sh)}
+:root{--r:22px}
+.wg{border-radius:24px}.row{border-radius:20px}
+.hl{border-radius:14px}
+.kc>div:last-child .hl{background:color-mix(in srgb,var(--kc) 16%,var(--surface));padding:10px 14px;margin-bottom:8px;gap:10px}
+.kc>div:last-child .hl i{display:none}
+.kc>div:last-child .hl span{font-weight:800;color:var(--ink);opacity:.75;min-width:3.4em}
+.kd .hl{background:color-mix(in srgb,var(--kc) 14%,var(--surface));padding:10px 14px;margin-bottom:8px}
+.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.tabs button i{filter:none;display:flex;opacity:.9}
+.tabs button:not([aria-selected=true]) i{opacity:.65}
 </style>
 </head>
 <body>
@@ -335,7 +343,7 @@ ozean:{n:'Ozean',l:['#0e7c86','#eaf6f7','#cfe5e8'],d:['#4fd0da','#0b1d20','#2342
 beere:{n:'Beere',l:['#7a3fd1','#f5f0fc','#e1d6f3'],d:['#b794f6','#1a1230','#382a5c','#251a42']},
 sonne:{n:'Sonne',l:['#c4510f','#fdf3ea','#f1dcc7'],d:['#ffa766','#25160c','#4d3320','#33200f']},
 graphit:{n:'Graphit',l:['#374151','#f2f3f5','#dcdfe4'],d:['#cbd5e1','#121417','#2c3138','#1c1f24']}};
-const BG={kueche:{n:'Küchentafel',c:'#FBF6EC',t:'light'},weiss:{n:'Weiß',c:'#ffffff',t:'light'},grau:{n:'Hellgrau',c:'#f1f3f6',t:'light'},blau:{n:'Hellblau',c:'#e8f1ff',t:'light'},mint:{n:'Mint',c:'#e6f6ee',t:'light'},rosa:{n:'Rosa',c:'#fdecf2',t:'light'},creme:{n:'Creme',c:'#fff6e0',t:'light'},dunkel:{n:'Dunkel',t:'dark'}};
+const BG={kueche:{n:'Standard',c:'#F1F4FA',t:'light'},weiss:{n:'Weiß',c:'#ffffff',t:'light'},grau:{n:'Hellgrau',c:'#f1f3f6',t:'light'},blau:{n:'Hellblau',c:'#e8f1ff',t:'light'},mint:{n:'Mint',c:'#e6f6ee',t:'light'},rosa:{n:'Rosa',c:'#fdecf2',t:'light'},creme:{n:'Creme',c:'#fff6e0',t:'light'},dunkel:{n:'Dunkel',t:'dark'}};
 function applyPal(){const d=document.documentElement,r=d.style,b=BG[S.bg],p=PAL[S.pal];if(b&&b.t)d.dataset.theme=b.t;else delete d.dataset.theme;r.colorScheme=b&&b.t||'';['--accent','--accent-ink','--bg','--line','--surface'].forEach(k=>r.removeProperty(k));const th=d.dataset.theme,dk=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(b&&b.c)r.setProperty('--bg',b.c);if(!p)return;const c=dk?p.d:p.l;r.setProperty('--accent',c[0]);r.setProperty('--accent-ink',dk?'#101624':'#fff');r.setProperty('--bg',c[1]);r.setProperty('--line',c[2]);if(dk)r.setProperty('--surface',c[3]);if(b&&b.c)r.setProperty('--bg',b.c)}
 let wx=null,wxMsg='Wetter wird geladen …',wxAsk=false,wxTimer=null,wxLast=0;
 const wxIcon=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
@@ -802,6 +810,7 @@ const KC=['#2A6BB8','#b866d9','#e2b714','#e0457b','#2fa36b','#f08a24'];
 const kc=k=>k.color||KC[S.kids.indexOf(k)%KC.length];
 let admin=false,adminUntil=0;
 const slotNow=()=>{const h=new Date().getHours();return h>=17?'abend':h>=12?'mittag':'frueh'};
+const TI={home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',school:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.8v4.2c0 1.2 2.5 2.5 5.5 2.5s5.5-1.3 5.5-2.5v-4.2"/>',tasks:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/>',rewards:'<rect x="3.5" y="9" width="17" height="11" rx="2.5"/><path d="M3.5 13h17M12 9v11M12 9c-3 0-4.5-1-4.5-2.6S9.2 4 10.6 5c1 .7 1.4 2.4 1.4 4zM12 9c3 0 4.5-1 4.5-2.6S14.8 4 13.4 5c-1 .7-1.4 2.4-1.4 4z"/>',meals:'<path d="M7 3v8M4.5 3v5.5c0 1.5 1 2.5 2.5 2.5s2.5-1 2.5-2.5V3M7 11v10"/><path d="M17 21V3c-2.2 1.2-3.5 4-3.5 7 0 1.6 1.4 2.8 3.5 3"/>',lists:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="17.5" r="1.2"/>',family:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.4-3.3 2.8-5.2 6-5.2s5.6 1.9 6 5.2"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M17 14.5c2.3.2 3.7 1.7 4 4.5"/>'};const tic=k=>`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TI[k]}</svg>`;
 let hoff=0;let slot=slotNow(),auto=slot;
 if(!S.slots){S.slots=1;
  const M=['Müll rausbringen','Tisch abräumen','Zimmer aufräumen'];
@@ -817,7 +826,7 @@ function render(){
  const sel=S.sel,v=S.view,cur=kidOf(sel);setClock();wxShow();document.getElementById('dn').innerHTML=`<button class="ar" data-a="back" ${(S.hist||[]).length?'':'disabled'} aria-label="Einen Tag zurück">‹</button><span class="dl">${fmt(S.day,{weekday:'long',day:'2-digit',month:'long'})}</span><button class="ar" data-a="day" aria-label="Einen Tag weiter">›</button>`;document.getElementById('kids').style.display=v==='tasks'||v==='rewards'||v==='school'?'':'none';const lb=document.getElementById('lock');lb.textContent=admin?'🔓 Sperren':'🔒 Eltern';lb.setAttribute('aria-label',admin?'Eltern-Bereich sperren':'Eltern-Bereich entsperren');
  document.getElementById('kids').innerHTML=`<button class="chip" aria-pressed="${sel==='all'}" data-a="sel" data-id="all">Alle</button>`+
   S.kids.map(k=>`<button class="chip" aria-pressed="${sel===k.id}" data-a="sel" data-id="${k.id}">${k.emoji} ${esc(k.name)} <span class="coin ${bump&&bump.includes(k.id)?'bump':''}">${k.pts}</span></button>`).join('');
- document.getElementById('tabs').innerHTML=[['home','🏠','Start'],['cal','🗓️','Kalender'],['school','🎓','Schule'],['tasks','✅','Aufgaben'],['rewards','🎁','Schätze'],['meals','🍎','Essen'],['lists','📋','Listen'],['family','👪','Eltern']].map(([id,ic,l])=>`<button role="tab" aria-selected="${v===id}" data-a="view" data-id="${id}"><i>${ic}</i>${l}</button>`).join('');
+ document.getElementById('tabs').innerHTML=[['home','🏠','Start'],['cal','🗓️','Kalender'],['school','🎓','Schule'],['tasks','✅','Aufgaben'],['rewards','🎁','Schätze'],['meals','🍎','Essen'],['lists','📋','Listen'],['family','👪','Eltern']].map(([id,ic,l])=>`<button role="tab" aria-selected="${v===id}" data-a="view" data-id="${id}"><i>${tic(id)}</i>${l}</button>`).join('');
  const kidOpts=S.kids.map(k=>`<option value="${k.id}" ${k.id===sel?'selected':''}>${k.emoji} ${esc(k.name)}</option>`).join('');
  let h='';
  if(v==='home'){h+=homeView()}else if(v==='cal'){h+=calView()}else if(v==='school'){h+=schoolView()}else if(v==='lists'){h+=listView()}else if(v==='meals'){h+=mealView()}else if(v==='tasks'){
