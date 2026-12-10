@@ -509,7 +509,7 @@ function vBuild(type,c,ctx){
   return{what,date:dd||(what==='ev'&&vClean(t.o)?'':ctx.today),slot:sl,text:vClean(t.o)}}
  if(type==='ev'){
   const ids=vKids(t,ctx),who=vWho(ids,t),allday=!!t.take(/\bganztagig\b|\bden\s+ganzen\s+tag\b/);
-  t.drop(/\b(?:kannst|konntest|konntest|willst)\s+du(?:\s+(?:mal|bitte|noch|vielleicht))*\b|\bund\s+zwar\b|\bin\s+der\s+fruh\b|\bmehrere\s+termine\b|\b(?:ich\s+bin|bin\s+ich|ich\s+habe|habe\s+ich|wir\s+sind|sind\s+wir|ich\s+gehe|gehe\s+ich|ich\s+muss|muss\s+ich)\b|\b(?:den|einen|ein|der|das)\s+termin\b/);
+  t.drop(/\bdes\s+weiteren\b|\b(?:kannst|konntest|konntest|willst)\s+du(?:\s+(?:mal|bitte|noch|vielleicht))*\b|\bund\s+zwar\b|\bin\s+der\s+fruh\b|\bmehrere\s+termine\b|\b(?:ich\s+bin|bin\s+ich|ich\s+habe|habe\s+ich|wir\s+sind|sind\s+wir|ich\s+gehe|gehe\s+ich|ich\s+muss|muss\s+ich)\b|\b(?:den|einen|ein|der|das)\s+termin\b/);
   t.drop(/\b(?:in|im|ins)\s+(?:den\s+|das\s+)?kalender\b|\b(?:trag|trage|eintragen|schreib|schreibe)\b|\bbitte\b|\b(?:wir|ich)\s+(?:haben|habe)\b|\b(?:muss|mussen|musst|soll|sollen|sollte)\b/);
   let rp='';const WDA=Object.keys(V_WDN).join('|');
   if(/\b(?:jeden\s+tag|taglich)\b/.test(L))rp='d';
@@ -600,7 +600,9 @@ function vUnd(c,ctx,d){
   if(isDate&&(vRest(R,ctx).length<2||vRestL(L,ctx).length<2))continue;
   const a=vInfo(L,ctx),b=vInfo(R,ctx,a.type);
   if(a.type==='unk'||b.type==='unk')continue;
-  if(a.type!==b.type||((a.type==='ev'||a.type==='meal')&&(a.hasDate||a.hasTime)&&(b.hasDate||b.hasTime))){let R2=R;if(a.type==='ev'&&b.type==='ev'&&a.hasDate&&!b.hasDate){const dm=new RegExp(R_DS.source,'i').exec(vN(L));if(dm)R2=L.substr(dm.index,dm[0].length)+' '+R}return[...vUnd(L,ctx,(d||0)+1),...vUnd(R2,ctx,(d||0)+1)]}}
+  if(a.type!==b.type||((a.type==='ev'||a.type==='meal')&&(a.hasDate||a.hasTime)&&(b.hasDate||b.hasTime))){const left=vUnd(L,ctx,(d||0)+1),right=vUnd(R,ctx,(d||0)+1);
+  if(a.type==='ev'&&a.hasDate&&right.length){const fi=vInfo(right[0],ctx);if(fi.type==='ev'&&!fi.hasDate){const dm=new RegExp(R_DS.source,'i').exec(vN(L));if(dm)right[0]=L.substr(dm.index,dm[0].length)+' '+right[0]}}
+  return[...left,...right]}}
  return[c]}
 function parseVoice(text,ctx){
  const s=String(text||'').replace(/\s+/g,' ').replace(/(^|[\s,.])(?:ü|u|ue)ber\s+morgen(?=$|[\s,.])/gi,'$1übermorgen').replace(/\b(n[aä]chste|n[aä]chsten|kommende|kommenden)\s+woche\s+(?:am\s+)?(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/gi,'$2 $1 Woche').trim();if(!s)return[];
