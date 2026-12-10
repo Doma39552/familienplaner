@@ -590,6 +590,12 @@ input,select,.btn,.seg button,.lockbtn,.ar,.chip{border-radius:var(--r-in)}
 .mg.sm u{background:var(--hl)!important}
 .mg.sm .sel u{background:#fff!important}
 :root[data-theme=dark] #mic{background:var(--hl)!important}
+
+/* Kurze Termine: Titel und Uhrzeit in einer Zeile, Uhrzeit immer sichtbar */
+.cwk .ev.sh{display:flex;align-items:center;gap:6px;padding:1px 6px;overflow:hidden}
+.cwk .ev.sh b{flex:0 1 auto;min-width:0;display:block}
+.cwk .ev.sh small:not(.wh){flex:none}
+.cwk .ev.sh:hover{display:block;overflow:visible}
 </style>
 </head>
 <body>
@@ -1073,7 +1079,7 @@ const tm=s=>{const[a,b]=String(s).split(':').map(Number);return a*60+(b||0)};
 const pc=id=>{const k=kidOf(id);return k?kc(k):({fam:'#6c7ae0',eltern:'#2fa36b'})[id]||'#888'};
 const wn=id=>{const k=kidOf(id);return k?k.name:id==='eltern'?'Eltern':'Familie'};
 const evLay=l=>{const o={},a=l.slice().sort((x,y)=>tm(x.s)-tm(y.s)||tm(y.e)-tm(x.e));let g=[],end=0;const fl=()=>{const cols=[];g.forEach(e=>{let c=cols.findIndex(t=>t<=tm(e.s));if(c<0){c=cols.length;cols.push(0)}cols[c]=Math.max(tm(e.e),tm(e.s)+30);o[e.id]={c,n:0}});g.forEach(e=>o[e.id].n=cols.length);g=[]};a.forEach(e=>{if(g.length&&tm(e.s)>=end)fl();if(!g.length)end=0;g.push(e);end=Math.max(end,tm(e.e),tm(e.s)+30)});fl();return o};
-const evB=(e,L)=>`<div class="ev" data-a="evedit" data-id="${e.id}" data-w="${e.date}" style="--kc:${pc(e.who)};${L&&L[e.id]&&L[e.id].n>1?'left:calc('+L[e.id].c+'*100%/'+L[e.id].n+' + 2px);right:auto;width:calc(100%/'+L[e.id].n+' - 4px);':''}top:${(Math.max(360,tm(e.s))-360)*44/60}px;height:${Math.max(24,(tm(e.e)-Math.max(360,tm(e.s)))*44/60)}px"><b>${esc(e.title)}${e.rep?' ↻':''}</b><small>${esc(e.s)}–${esc(e.e)}</small><small class="wh">${esc(wn(e.who))}</small><button class="x" data-a="evdel" data-w="${e.date}" data-id="${e.id}" aria-label="Termin löschen">×</button></div>`;
+const evB=(e,L)=>`<div class="ev${tm(e.e)-tm(e.s)<=45?' sh':''}" data-a="evedit" data-id="${e.id}" data-w="${e.date}" style="--kc:${pc(e.who)};${L&&L[e.id]&&L[e.id].n>1?'left:calc('+L[e.id].c+'*100%/'+L[e.id].n+' + 2px);right:auto;width:calc(100%/'+L[e.id].n+' - 4px);':''}top:${(Math.max(360,tm(e.s))-360)*44/60}px;height:${Math.max(24,(tm(e.e)-Math.max(360,tm(e.s)))*44/60)}px"><b>${esc(e.title)}${e.rep?' ↻':''}</b><small>${esc(e.s)}–${esc(e.e)}</small><small class="wh">${esc(wn(e.who))}</small><button class="x" data-a="evdel" data-w="${e.date}" data-id="${e.id}" aria-label="Termin löschen">×</button></div>`;
 function calWeek(){const w=mon(cw),t=todayS(),n=new Date(),ny=(n.getHours()*60+n.getMinutes()-360)*44/60;
  return `<div class="cwk"><div class="hrs">${[...Array(16)].map((_,i)=>`<div>${i+6}</div>`).join('')}</div>${[...Array(7)].map((_,i)=>{const d=addD(w,i),es=evOn(d);return `<div class="dc"><div class="dh ${d===t?'tod':''}">${fmt(d,{weekday:'short',day:'numeric'})}</div><div class="ad">${es.filter(e=>e.all).map(e=>`<span data-a="evedit" data-id="${e.id}" data-w="${e.date}" style="--kc:${pc(e.who)}">${esc(e.title)}${e.rep?' ↻':''}<button class="x" data-a="evdel" data-w="${e.date}" data-id="${e.id}" aria-label="Termin löschen">×</button></span>`).join('')}</div><div class="dg" data-a="slotadd" data-id="${d}">${(()=>{const l=es.filter(e=>!e.all),L=evLay(l);return l.map(e=>evB(e,L)).join('')})()}${d===t&&ny>0&&ny<704?`<i class="now" style="top:${ny}px"></i>`:''}</div></div>`}).join('')}</div>`}
 function calMonth(sm,pick){const a=toD(cw),mo=a.getMonth(),st=mon(iso(new Date(a.getFullYear(),mo,1))),t=todayS();
